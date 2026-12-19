@@ -14,7 +14,9 @@ C=$(docker ps --format '{{.Names}} {{.Image}}' | grep -i evolution | grep -viE '
 [ -n "$C" ] || { echo "Container da Evolution não encontrado."; exit 1; }
 
 # Banco da Evolution (container postgres do mesmo compose, se houver)
-PG=$(docker ps --format '{{.Names}} {{.Image}}' | grep -i postgres | head -1 | cut -d' ' -f1 || true)
+# Só o postgres do MESMO compose da Evolution (na VPS há também o banco do n8n)
+PROJETO=$(docker inspect "$C" --format '{{ index .Config.Labels "com.docker.compose.project" }}' 2>/dev/null || true)
+PG=$(docker ps --filter "label=com.docker.compose.project=$PROJETO" --format '{{.Names}} {{.Image}}' | grep -iE 'postgres|pgvector' | head -1 | cut -d' ' -f1 || true)
 if [ -n "$PG" ]; then
   echo "-> Banco ($PG)..."
   docker exec "$PG" sh -c 'pg_dumpall -U "${POSTGRES_USER:-postgres}"' | gzip > "$DESTINO/evolution-db-$DATA.sql.gz"
