@@ -10,3 +10,8 @@ backups/
 instances/
 store/
 evolution-config-export/
+
+# Mais segredos que ficam fora do git
+chatwoot.env
+evolution.env
+init/

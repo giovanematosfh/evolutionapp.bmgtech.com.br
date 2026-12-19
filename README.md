@@ -11,6 +11,9 @@ Aqui fica a **nossa instalação**: como ela sobe, o nginx, os scripts de manute
 | Versão em uso | 2.3.7 |
 | Quem usa | API do ImpulseSend (`Evolution:BaseUrl` / `Evolution:ApiKey` no appsettings da API) |
 | Painel | `/manager`, protegido por senha no nginx (`scripts/proteger-painel-evolution.sh`) |
+| Na VPS | `/opt/mensageria` (docker compose do projeto `mensageria`) |
+| Junto no mesmo compose | Chatwoot v4.18 (`chat.bmgtech.com.br`), Postgres (pgvector 16) e Redis, compartilhados com a Evolution |
+| Portas | Evolution `127.0.0.1:8080` e Chatwoot `127.0.0.1:3000`, só acessíveis pelo nginx |
 
 ## O que **nunca** vai para este repositório
 
@@ -22,8 +25,9 @@ O `.gitignore` já barra esses arquivos. As configurações versionadas têm os 
 ## Estrutura
 
 ```
-docker/    docker compose e .env.example da instalação (gerados por scripts/coletar-config.sh)
-nginx/     site do nginx do domínio
+INSTALACAO.txt  retrato da VPS na última coleta (containers, volumes, portas)
+docker/    docker-compose.yml + .env.example, evolution.env.example, chatwoot.env.example
+nginx/     mensageria.conf (sites chat. e evolutionapp.) + evolution-painel-auth.conf
 scripts/   coletar-config.sh       exporta a configuração da VPS com segredos mascarados
            backup-evolution.sh     backup do banco e das sessões (fica na VPS, nunca no GitHub)
            proteger-painel-evolution.sh   senha no painel /manager sem afetar a API
@@ -42,8 +46,9 @@ Revise os arquivos de `evolution-config-export` (procure qualquer senha que sobr
 ## Reinstalar do zero (VPS nova)
 
 1. Instale Docker e nginx.
-2. Copie `docker/` para a VPS, crie o `.env` a partir do `.env.example` preenchendo os `CHANGE_ME` (guarde as senhas fora do GitHub).
-3. `docker compose up -d`
+2. Copie `docker/` para `/opt/mensageria`, crie `.env`, `evolution.env` e `chatwoot.env` a partir dos `.example` preenchendo os `CHANGE_ME` (guarde as senhas fora do GitHub). A pasta `init/` (scripts de criação dos bancos do Postgres) não está no git: recrie a partir do backup.
+3. `cd /opt/mensageria && docker compose up -d`
+   Para mudar o `evolution.env` depois: `docker compose up -d --no-deps --force-recreate evolution` (`restart` não relê o arquivo).
 4. Copie `nginx/` para `/etc/nginx/sites-available/`, ative, gere o certificado (`certbot --nginx -d evolutionapp.bmgtech.com.br`).
 5. `bash scripts/proteger-painel-evolution.sh`
 6. Restaure o último backup (`scripts/backup-evolution.sh` gera) para não precisar ler o QR code de todos os números de novo.

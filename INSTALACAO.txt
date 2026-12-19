@@ -1,0 +1,19 @@
+Coletado em: 18/12/2026 23:19
+Domínio: evolutionapp.bmgtech.com.br
+Sistema: Ubuntu 24.04.5 LTS
+
+Containers relacionados (nome | imagem | status):
+mensageria-evolution-1 | evoapicloud/evolution-api:v2.3.7 | Up 10 days
+mensageria-redis-1 | redis:7-alpine | Up 10 days
+mensageria-postgres-1 | pgvector/pgvector:0.8.7-pg16-trixie | Up 10 days (healthy)
+n8n-n8n-db-1 | postgres:16-alpine | Up 10 days (healthy)
+
+Container principal: mensageria-evolution-1
+Pasta do docker compose: /opt/mensageria
+
+Volumes do container:
+volume mensageria_evo_instances/var/lib/docker/volumes/mensageria_evo_instances/_data -> /evolution/instances
+
+
+Portas:
+8080/tcp -> 127.0.0.1:8080
