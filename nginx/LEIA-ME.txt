@@ -1,0 +1,1 @@
+Gerado por scripts/coletar-config.sh (site do nginx do dominio).

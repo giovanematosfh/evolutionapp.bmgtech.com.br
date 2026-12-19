@@ -1,0 +1,12 @@
+# Segredos e dados nunca vão para o GitHub
+.env
+*.env
+!*.env.example
+*.dump
+*.sql
+*.sql.gz
+*.tar.gz
+backups/
+instances/
+store/
+evolution-config-export/

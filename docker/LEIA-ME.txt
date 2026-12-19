@@ -1,0 +1,1 @@
+Gerado por scripts/coletar-config.sh (docker compose e .env.example com segredos mascarados).
